@@ -1,0 +1,16 @@
+Table Name,Field Name,Data Type,Keys,Nullable,Defaults,Constraints,Relationships
+Prompts,id,string,Primary Key,No,,Unique identifier,
+Prompts,title,string,No,,,
+Prompts,description,string,Yes,,,
+Prompts,category,string,No,,,
+Prompts,content,string,No,,,
+Prompts,createdAt,number,No,,Timestamp,
+AppSettings,model,string,No,gemini-3-flash-preview,Default model
+AppSettings,provider,AIProvider,No,gemini,Enum: gemini|openai|groq|openrouter
+AppSettings,isConfigured,boolean,No,true,,
+AppSettings,theme,Theme,No,light,Enum: light|dark
+AppSettings,customInstructions,Record<ToolType,string>,Yes,,Optional custom instructions,
+AppSettings,hasKeySelected,boolean,No,false,,
+AppSettings,useProxy,boolean,No,true,,
+AppSettings,proxyUrl,string,Yes,https://geminibackend.actionszam.workers.dev/,Optional proxy URL,
+AppSettings,apiKeys,object,No,{},Nested object with optional openai, groq, openrouter keys

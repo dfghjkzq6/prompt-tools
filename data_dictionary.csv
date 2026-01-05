@@ -1,0 +1,27 @@
+Storage Key,Model Name,Field Path,Type,Required,Notes
+pv_prompts,Prompt,id,string,Yes,Primary identifier for each prompt
+pv_prompts,Prompt,title,string,Yes,Display title of the prompt
+pv_prompts,Prompt,description,string,Yes,Detailed description of the prompt
+pv_prompts,Prompt,category,string,Yes,Category for organizing prompts
+pv_prompts,Prompt,content,string,Yes,The actual prompt content/text
+pv_prompts,Prompt,createdAt,number,Yes,Unix timestamp for creation date
+pv_settings,AppSettings,model,string,Yes,Default: gemini-3-flash-preview
+pv_settings,AppSettings,provider,AIProvider,Yes,Enum: gemini|openai|groq|openrouter
+pv_settings,AppSettings,isConfigured,boolean,Yes,Default: true
+pv_settings,AppSettings,theme,Theme,Yes,Enum: light|dark, Default: light
+pv_settings,AppSettings,customInstructions,Record<ToolType,string>,No,Optional custom instructions per tool type
+pv_settings,AppSettings,hasKeySelected,boolean,Yes,Default: false
+pv_settings,AppSettings,useProxy,boolean,Yes,Default: true
+pv_settings,AppSettings,proxyUrl,string,No,Optional proxy URL, Default: https://geminibackend.actionszam.workers.dev/
+pv_settings,AppSettings,apiKeys,object,Yes,Nested object for API keys
+pv_settings,AppSettings,apiKeys.openai,string,No,Optional OpenAI API key
+pv_settings,AppSettings,apiKeys.groq,string,No,Optional Groq API key
+pv_settings,AppSettings,apiKeys.openrouter,string,No,Optional OpenRouter API key
+,ToolConfig,name,string,Yes,Name of the tool configuration
+,ToolConfig,description,string,Yes,Description of what the tool does
+,ToolConfig,icon,string,Yes,Icon identifier for the tool
+,ToolConfig,systemPrompt,string,Yes,System prompt for the AI
+,ToolConfig,userPromptTemplate,function,Yes,Function template: (input: string, context?: string) => string
+,ToolType,union,Yes,Enum: rephrase|improve|tone|summarize|expand
+,Theme,union,Yes,Enum: light|dark
+,AIProvider,union,Yes,Enum: gemini|openai|groq|openrouter
