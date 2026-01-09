@@ -6,6 +6,7 @@ export interface Prompt {
   category: string;
   content: string;
   createdAt: number;
+  updatedAt?: string;
 }
 
 export type ToolType = 'rephrase' | 'improve' | 'tone' | 'summarize' | 'expand';
@@ -36,6 +37,7 @@ export interface AppSettings {
     groq?: string;
     openrouter?: string;
   };
+  updatedAt?: string;
 }
 
 export enum StorageKeys {

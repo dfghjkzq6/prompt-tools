@@ -4,7 +4,8 @@ import { AppSettings, ToolType, AIProvider } from '../types';
 import { AI_MODELS, TOOLS } from '../constants';
 import { storageService } from '../services/storageService';
 import { aiService } from '../services/aiService';
-import { AlertCircle, CheckCircle2, Loader2, Save, Cpu, Key, ExternalLink, Globe, ShieldCheck, ShieldAlert, Server, Info } from 'lucide-react';
+import { ApiKeyService } from '../src/services/apiKeyService';
+import { AlertCircle, CheckCircle2, Loader2, Save, Cpu, Key, ExternalLink, Globe, ShieldCheck, ShieldAlert, Server, Info, Eye, EyeOff } from 'lucide-react';
 
 type ValidationStatus = 'idle' | 'checking' | 'valid' | 'invalid' | 'missing';
 
@@ -12,33 +13,34 @@ const Settings: React.FC = () => {
   const [settings, setSettings] = React.useState<AppSettings>(storageService.getSettings());
   const [isTesting, setIsTesting] = React.useState(false);
   const [testResult, setTestResult] = React.useState<'success' | 'error' | null>(null);
+  const [showApiKeys, setShowApiKeys] = React.useState<Record<string, boolean>>({});
   
   const [valStatuses, setValStatuses] = React.useState<Record<string, ValidationStatus>>({
     openai: 'idle',
     groq: 'idle',
-    openrouter: 'idle'
+    openrouter: 'idle',
+    gemini: 'idle'
   });
 
-  const aistudio = (window as any).aistudio;
-
   React.useEffect(() => {
-    const providers = ['openai', 'groq', 'openrouter'] as const;
+    const providers: AIProvider[] = ['gemini', 'openai', 'groq', 'openrouter'];
     const timers = providers.map(p => {
-      const key = settings.apiKeys[p];
+      const key = ApiKeyService.getApiKey(p);
       if (!key || key.trim() === '') {
         setValStatuses(prev => ({ ...prev, [p]: 'missing' }));
         return null;
       }
       setValStatuses(prev => ({ ...prev, [p]: 'checking' }));
       return setTimeout(async () => {
-        const isValid = await aiService.testConnection(p as AIProvider, '', key);
+        const isValid = await aiService.testConnection(p, '', key);
         setValStatuses(prev => ({ ...prev, [p]: isValid ? 'valid' : 'invalid' }));
       }, 1000);
     });
     return () => timers.forEach(t => t && clearTimeout(t));
-  }, [settings.apiKeys]);
+  }, []);
 
   const handleOpenGeminiKey = async () => {
+    const aistudio = (window as any).aistudio;
     if (aistudio?.openSelectKey) {
       await aistudio.openSelectKey();
       setSettings(prev => ({ ...prev, hasKeySelected: true }));
@@ -46,15 +48,37 @@ const Settings: React.FC = () => {
   };
 
   const updateKey = (provider: string, val: string) => {
+    ApiKeyService.setApiKey(provider, val);
     setSettings(prev => ({
       ...prev,
       apiKeys: { ...prev.apiKeys, [provider]: val }
     }));
+    
+    // Trigger validation for this key
+    if (val.trim()) {
+      setValStatuses(prev => ({ ...prev, [provider]: 'checking' }));
+      setTimeout(async () => {
+        const isValid = await aiService.testConnection(provider as AIProvider, '', val);
+        setValStatuses(prev => ({ ...prev, [provider]: isValid ? 'valid' : 'invalid' }));
+      }, 1000);
+    } else {
+      setValStatuses(prev => ({ ...prev, [provider]: 'missing' }));
+    }
+  };
+
+  const toggleKeyVisibility = (provider: string) => {
+    setShowApiKeys(prev => ({ ...prev, [provider]: !prev[provider] }));
+  };
+
+  const maskKey = (key: string) => {
+    if (!key) return 'Not set';
+    if (key.length <= 8) return key;
+    return key.substring(0, 8) + '...' + key.substring(key.length - 4);
   };
 
   const handleSave = () => {
     storageService.saveSettings({ ...settings, isConfigured: true });
-    alert('CONFIGURATION COMMITTED');
+    alert('Configuration saved successfully!');
   };
 
   const testConnection = async () => {
@@ -164,28 +188,71 @@ const Settings: React.FC = () => {
           </div>
         </section>
 
-        {/* Secondary Keys */}
-        <section className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 opacity-60 hover:opacity-100 transition-opacity">
+        {/* API Keys Management */}
+        <section className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-900/50">
-            <Globe className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-            <h2 className="text-[10px] font-bold text-slate-950 dark:text-white uppercase tracking-widest">Alternative Providers</h2>
+            <Key className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+            <h2 className="text-[10px] font-bold text-slate-950 dark:text-white uppercase tracking-widest">API Keys Management</h2>
           </div>
           <div className="p-6 space-y-4">
-            {['openai', 'groq', 'openrouter'].map((provider) => (
+            {['gemini', 'openai', 'groq', 'openrouter'].map((provider) => (
               <div key={provider} className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-slate-500">{provider}</span>
-                  {valStatuses[provider] === 'valid' && <ShieldCheck className="w-3 h-3 text-green-500" />}
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-slate-700 dark:text-slate-300">
+                    {provider.toUpperCase()}
+                    {provider === 'gemini' && ' (Default)'}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {valStatuses[provider] === 'valid' && <ShieldCheck className="w-3 h-3 text-green-500" />}
+                    {valStatuses[provider] === 'invalid' && <ShieldAlert className="w-3 h-3 text-red-500" />}
+                    {valStatuses[provider] === 'checking' && <Loader2 className="w-3 h-3 animate-spin text-blue-500" />}
+                    {valStatuses[provider] === 'missing' && <span className="text-[7px] text-red-500 uppercase">Not Set</span>}
+                  </div>
                 </div>
-                <input 
-                  type="password"
-                  placeholder={`PASTE ${provider.toUpperCase()} KEY`}
-                  className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 font-mono text-[9px] dark:text-white focus:outline-none"
-                  value={(settings.apiKeys as any)[provider] || ''}
-                  onChange={(e) => updateKey(provider, e.target.value)}
-                />
+                <div className="flex gap-2">
+                  <input 
+                    type={showApiKeys[provider] ? "text" : "password"}
+                    placeholder={`Enter ${provider.toUpperCase()} API key...`}
+                    className="flex-1 px-4 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 font-mono text-[9px] dark:text-white focus:outline-none focus:border-blue-500"
+                    value={ApiKeyService.getApiKey(provider) || ''}
+                    onChange={(e) => updateKey(provider, e.target.value)}
+                  />
+                  <button
+                    onClick={() => toggleKeyVisibility(provider)}
+                    className="px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                  >
+                    {showApiKeys[provider] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {ApiKeyService.getApiKey(provider) && (
+                  <p className="text-[7px] text-slate-500 dark:text-slate-400">
+                    Current: {showApiKeys[provider] ? ApiKeyService.getApiKey(provider) : maskKey(ApiKeyService.getApiKey(provider))}
+                  </p>
+                )}
               </div>
             ))}
+            
+            <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex gap-3">
+                <button
+                  onClick={() => window.location.href = '#/apikeys'}
+                  className="flex-1 px-4 py-2 bg-blue-500 text-white text-[9px] font-bold uppercase tracking-wider rounded hover:bg-blue-600 transition-colors"
+                >
+                  Advanced Key Management
+                </button>
+                <button
+                  onClick={() => {
+                    if (confirm('Clear all API keys? This cannot be undone.')) {
+                      ApiKeyService.clearAllKeys();
+                      setSettings(storageService.getSettings());
+                    }
+                  }}
+                  className="px-4 py-2 bg-red-500 text-white text-[9px] font-bold uppercase tracking-wider rounded hover:bg-red-600 transition-colors"
+                >
+                  Clear All
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 

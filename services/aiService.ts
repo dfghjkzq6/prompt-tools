@@ -1,6 +1,7 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
 import { storageService } from "./storageService";
+import { ApiKeyService } from "../src/services/apiKeyService";
 import { ToolType, AIProvider } from "../types";
 
 export const aiService = {
@@ -65,8 +66,8 @@ export const aiService = {
   },
 
   generateGemini: async (model: string, system: string, prompt: string): Promise<string[]> => {
-    const apiKey = process.env.API_KEY;
-    if (!apiKey) throw new Error("Local API_KEY not found. Switch to 'Proxy Mode' in Settings.");
+    const apiKey = ApiKeyService.getApiKey('gemini');
+    if (!apiKey) throw new Error("Gemini API key not found. Please add your API key in Settings.");
 
     const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
@@ -99,9 +100,9 @@ export const aiService = {
     let url = '';
 
     switch (provider) {
-      case 'openai': apiKey = settings.apiKeys.openai || ''; url = 'https://api.openai.com/v1/chat/completions'; break;
-      case 'groq': apiKey = settings.apiKeys.groq || ''; url = 'https://api.groq.com/openai/v1/chat/completions'; break;
-      case 'openrouter': apiKey = settings.apiKeys.openrouter || ''; url = 'https://openrouter.ai/api/v1/chat/completions'; break;
+      case 'openai': apiKey = ApiKeyService.getApiKey('openai'); url = 'https://api.openai.com/v1/chat/completions'; break;
+      case 'groq': apiKey = ApiKeyService.getApiKey('groq'); url = 'https://api.groq.com/openai/v1/chat/completions'; break;
+      case 'openrouter': apiKey = ApiKeyService.getApiKey('openrouter'); url = 'https://openrouter.ai/api/v1/chat/completions'; break;
     }
 
     if (!apiKey) throw new Error(`API key for ${provider.toUpperCase()} not found.`);
@@ -140,7 +141,7 @@ export const aiService = {
 
   testConnection: async (provider: AIProvider, model: string, manualKey?: string) => {
     const settings = storageService.getSettings();
-    const keyToTest = manualKey || (settings.apiKeys as any)[provider];
+    const keyToTest = manualKey || ApiKeyService.getApiKey(provider);
 
     try {
       if (provider === 'gemini') {
@@ -152,7 +153,7 @@ export const aiService = {
           });
           return res.ok;
         }
-        const apiKey = process.env.API_KEY;
+        const apiKey = ApiKeyService.getApiKey('gemini');
         if (!apiKey) return false;
         const ai = new GoogleGenAI({ apiKey });
         const response = await ai.models.generateContent({

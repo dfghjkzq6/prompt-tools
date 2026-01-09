@@ -34,5 +34,5 @@ export const storageService = {
     } else {
       document.documentElement.classList.remove('dark');
     }
-  }
+  },
 };

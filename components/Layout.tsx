@@ -28,6 +28,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeView, onNavigate }) => 
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
     { id: 'vault', label: 'Vault', icon: FolderLock },
     { id: 'tools', label: 'Tools', icon: Wand2 },
+    { id: 'apikeys', label: 'API Keys', icon: Key },
     { id: 'settings', label: 'Settings', icon: SettingsIcon },
   ];
 
