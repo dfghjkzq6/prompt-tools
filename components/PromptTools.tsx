@@ -89,7 +89,7 @@ const PromptTools: React.FC<{initialTool?: ToolType}> = ({ initialTool = 'rephra
           <button
             key={type}
             onClick={() => { setActiveTool(type); setOutputs([]); setError(null); }}
-            className={`flex flex-col items-center justify-center p-4 transition-all bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-900 ${
+            className={`flex flex-col items-center justify-center p-4 transition-all bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-900 min-h-[44px] min-w-[44px] ${
               activeTool === type ? 'ring-2 ring-inset ring-slate-950 dark:ring-white z-10' : 'text-slate-400 dark:text-slate-600'
             }`}
           >
@@ -111,7 +111,7 @@ const PromptTools: React.FC<{initialTool?: ToolType}> = ({ initialTool = 'rephra
               {config.name}
             </h3>
             {activeTool === 'tone' && (
-              <select className="text-[9px] font-bold uppercase tracking-widest px-2 py-1 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-none focus:outline-none focus:border-slate-950 dark:focus:border-white text-slate-950 dark:text-white" value={tone} onChange={(e) => setTone(e.target.value)}>
+              <select className="text-base font-bold uppercase tracking-widest px-2 py-1 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-none focus:outline-none focus:border-slate-950 dark:focus:border-white text-slate-950 dark:text-white min-h-[44px]" value={tone} onChange={(e) => setTone(e.target.value)}>
                 {['Professional', 'Casual', 'Friendly', 'Creative', 'Direct'].map(t => <option key={t} value={t}>{t}</option>)}
               </select>
             )}
@@ -121,13 +121,13 @@ const PromptTools: React.FC<{initialTool?: ToolType}> = ({ initialTool = 'rephra
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="INPUT SOURCE TEXT..."
-              rows={8}
-              className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-none p-4 focus:outline-none focus:border-slate-950 dark:focus:border-white resize-none font-medium text-slate-950 dark:text-white text-xs placeholder:text-slate-200 dark:placeholder:text-slate-700"
+              inputMode="text"
+              className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-none p-4 focus:outline-none focus:border-slate-950 dark:focus:border-white resize-none font-medium text-slate-950 dark:text-white text-base placeholder:text-slate-200 dark:placeholder:text-slate-700 min-h-[44px] h-[150px] overflow-y-auto"
             />
             <button
               onClick={handleProcess}
               disabled={isLoading || !input.trim()}
-              className="w-full bg-slate-950 dark:bg-white text-white dark:text-slate-950 py-3 rounded-none font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-slate-800 dark:hover:bg-slate-100 disabled:opacity-50 transition-all text-[11px] active:scale-95"
+              className="w-full bg-slate-950 dark:bg-white text-white dark:text-slate-950 py-3 rounded-none font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-slate-800 dark:hover:bg-slate-100 disabled:opacity-50 transition-all text-[11px] active:scale-95 min-h-[44px]"
             >
               {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
               <span>{isLoading ? 'Synthesizing' : 'Execute Transformation'}</span>
@@ -163,10 +163,10 @@ const PromptTools: React.FC<{initialTool?: ToolType}> = ({ initialTool = 'rephra
               <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/30 dark:bg-slate-900/30">
                 <span className="text-[8px] font-bold text-slate-300 dark:text-slate-600 uppercase tracking-widest">Variant 0{index + 1}</span>
                 <div className="flex gap-4">
-                  <button onClick={() => handleCopy(output, index)} className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-950 dark:hover:text-white">
+                  <button onClick={() => handleCopy(output, index)} className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-950 dark:hover:text-white p-2 min-h-[44px] min-w-[44px]">
                     {copiedIndex === index ? 'Copied' : 'Copy'}
                   </button>
-                  <button onClick={() => handleSaveToVault(output, index)} className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-950 dark:hover:text-white">
+                  <button onClick={() => handleSaveToVault(output, index)} className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-950 dark:hover:text-white p-2 min-h-[44px] min-w-[44px]">
                     {savedIndex === index ? 'Saved' : 'Save'}
                   </button>
                 </div>
